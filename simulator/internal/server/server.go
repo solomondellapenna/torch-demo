@@ -44,6 +44,10 @@ func New(path string, logger *slog.Logger, rps float64) (*Server, error) {
 
 func (s *Server) routes() {
 	s.mux.HandleFunc("GET /external/events", s.handleEvents)
+	s.mux.HandleFunc("GET /healthz", func(w http.ResponseWriter, _ *http.Request) {
+		w.WriteHeader(http.StatusOK)
+		_, _ = w.Write([]byte("ok"))
+	})
 }
 
 func (s *Server) Run() error {
