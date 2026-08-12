@@ -1,3 +1,11 @@
+# Collection plane only. Do not normalize, extract entities, or assign promotion.
+#
+# Envelope written to Kafka `raw`:
+#   source_name, source_record_id, content_type, collected_at, payload
+#
+# Source D: add a source + envelope remap with source_name=source_d.
+# Fusion grows a normalize adaptor only if payload keys differ.
+
 data_dir: /var/lib/vector
 
 api:
@@ -122,6 +130,18 @@ transforms:
         .audit_status = "200"
       }
 
+  audit_c:
+    type: remap
+    inputs: [parse_c]
+    source: |
+      . = {
+        "source_name": "source_c",
+        "url": "http://simulator:8080/external/events",
+        "status": .audit_status,
+        "latency_ms": 0,
+        "retry_count": 0
+      }
+
   explode_c:
     type: remap
     inputs: [parse_c]
@@ -152,6 +172,18 @@ transforms:
     condition: |
       match(string!(.message), r'(?i)http_client') && match(string!(.message), r'(?i)(error|timeout|429|failed|timed out)')
 
+  audit_c_fail:
+    type: remap
+    inputs: [http_fail_logs]
+    source: |
+      . = {
+        "source_name": "source_c",
+        "url": "http://simulator:8080/external/events",
+        "status": "error",
+        "latency_ms": 0,
+        "retry_count": 0
+      }
+
 sinks:
   kafka_raw:
     type: kafka
@@ -165,3 +197,17 @@ sinks:
       client.id: vector-ingest
       socket.keepalive.enable: "true"
 
+  kafka_audit:
+    type: kafka
+    inputs: [audit_c, audit_c_fail]
+    bootstrap_servers: kafka:9092
+    topic: audit.ingest
+    encoding:
+      codec: json
+    librdkafka_options:
+      client.id: vector-audit
+
+  prometheus:
+    type: prometheus_exporter
+    inputs: [internal_metrics]
+    address: "0.0.0.0:9598"
