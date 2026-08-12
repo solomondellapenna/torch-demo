@@ -1,0 +1,167 @@
+data_dir: /var/lib/vector
+
+api:
+  enabled: true
+  address: "0.0.0.0:8686"
+
+sources:
+  source_a:
+    type: exec
+    command: ["cat", "/testdata/source_a.json"]
+    mode: scheduled
+    scheduled:
+      exec_interval_secs: 86400
+    framing:
+      method: bytes
+    decoding:
+      codec: bytes
+
+  source_b:
+    type: file
+    include:
+      - /testdata/source_b.csv
+    read_from: beginning
+    ignore_checkpoints: false
+
+  source_c:
+    type: http_client
+    endpoint: http://simulator:8080/external/events
+    method: GET
+    scrape_interval_secs: 30
+    scrape_timeout_secs: 5
+    headers:
+      Accept:
+        - application/json
+      User-Agent:
+        - torch-vector/1.0
+    decoding:
+      codec: bytes
+
+  internal_metrics:
+    type: internal_metrics
+
+  internal_logs:
+    type: internal_logs
+
+transforms:
+  parse_a:
+    type: remap
+    inputs: [source_a]
+    drop_on_error: true
+    source: |
+      body, err = parse_json(string!(.message))
+      if err != null {
+        abort
+      }
+      .items = body
+
+  explode_a:
+    type: remap
+    inputs: [parse_a]
+    source: |
+      . = unnest!(.items)
+
+  envelope_a:
+    type: remap
+    inputs: [explode_a]
+    drop_on_abort: true
+    source: |
+      payload = .items
+      if !is_object(payload) {
+        abort
+      }
+      . = {
+        "source_name": "source_a",
+        "source_record_id": to_string(payload.id) ?? "",
+        "content_type": "application/json",
+        "collected_at": format_timestamp!(now(), format: "%Y-%m-%dT%H:%M:%S") + "Z",
+        "payload": payload,
+        "key": "source_a:" + (to_string(payload.id) ?? "")
+      }
+
+  envelope_b:
+    type: remap
+    inputs: [source_b]
+    drop_on_abort: true
+    source: |
+      msg = string!(.message)
+      if starts_with(msg, "event_id") || msg == "" {
+        abort
+      }
+      cols, err = parse_csv(msg)
+      if err != null || length(cols) < 5 {
+        abort
+      }
+      event_id = to_string(cols[0])
+      payload = {
+        "event_id": event_id,
+        "entity_name": to_string(cols[1]),
+        "type": to_string(cols[2]),
+        "region": to_string(cols[3]),
+        "time": to_string(cols[4])
+      }
+      . = {
+        "source_name": "source_b",
+        "source_record_id": event_id,
+        "content_type": "text/csv",
+        "collected_at": format_timestamp!(now(), format: "%Y-%m-%dT%H:%M:%S") + "Z",
+        "payload": payload,
+        "key": "source_b:" + event_id
+      }
+
+  parse_c:
+    type: remap
+    inputs: [source_c]
+    source: |
+      body, err = parse_json(string!(.message))
+      if err != null {
+        .items = []
+        .audit_status = "parse_error"
+      } else {
+        .items = body
+        .audit_status = "200"
+      }
+
+  explode_c:
+    type: remap
+    inputs: [parse_c]
+    source: |
+      . = unnest!(.items)
+
+  envelope_c:
+    type: remap
+    inputs: [explode_c]
+    drop_on_abort: true
+    source: |
+      payload = .items
+      if !is_object(payload) {
+        abort
+      }
+      . = {
+        "source_name": "source_c",
+        "source_record_id": to_string(payload.identifier) ?? "",
+        "content_type": "application/json",
+        "collected_at": format_timestamp!(now(), format: "%Y-%m-%dT%H:%M:%S") + "Z",
+        "payload": payload,
+        "key": "source_c:" + (to_string(payload.identifier) ?? "")
+      }
+
+  http_fail_logs:
+    type: filter
+    inputs: [internal_logs]
+    condition: |
+      match(string!(.message), r'(?i)http_client') && match(string!(.message), r'(?i)(error|timeout|429|failed|timed out)')
+
+sinks:
+  kafka_raw:
+    type: kafka
+    inputs: [envelope_a, envelope_b, envelope_c]
+    bootstrap_servers: kafka:9092
+    topic: raw
+    key_field: key
+    encoding:
+      codec: json
+    librdkafka_options:
+      client.id: vector-ingest
+      socket.keepalive.enable: "true"
+
