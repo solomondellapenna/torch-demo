@@ -1,0 +1,6 @@
+event_id,entity_name,type,region,time
+3,alpha,alert,A,2026-01-01T10:10:00Z
+4,charlie,movement,C,2026-01-01T10:12:00Z
+5,alpha,movement,A,2026-01-01 05:00:00 EST
+6,,signal,B,2026-01-01T10:18:00Z
+7,echo,alert,E,2026-01-01T10:25:00Z

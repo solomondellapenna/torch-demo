@@ -1,0 +1,217 @@
+{
+  "promoted": [
+    {
+      "id": "a8ba4f44a3d0aa08df570d55694b57c1ce5d146032cb91b210bba13a3dd1c3b0",
+      "entity": "alpha",
+      "event_type": "movement",
+      "location": "A",
+      "timestamp": "2026-01-01T10:00:00Z",
+      "description": "",
+      "sources": [
+        {
+          "source_name": "source_a",
+          "source_record_id": "1"
+        },
+        {
+          "source_name": "source_b",
+          "source_record_id": "5"
+        }
+      ],
+      "status": "promoted"
+    },
+    {
+      "id": "d1965cd88b52a7f1fd109b45e148924453275ed5d559ed39fcf1746d63e6bebd",
+      "entity": "bravo",
+      "event_type": "signal",
+      "location": "B",
+      "timestamp": "2026-01-01T10:05:00Z",
+      "description": "",
+      "sources": [
+        {
+          "source_name": "source_a",
+          "source_record_id": "2"
+        }
+      ],
+      "status": "promoted"
+    },
+    {
+      "id": "ac4d552e257c8e9f61856e5ef047bc1096d6a74a36d5b46d05418a8f0470a6af",
+      "entity": "delta",
+      "event_type": "movement",
+      "location": "D",
+      "timestamp": "2026-01-01T10:30:00Z",
+      "description": "",
+      "sources": [
+        {
+          "source_name": "source_a",
+          "source_record_id": "3"
+        }
+      ],
+      "status": "promoted"
+    },
+    {
+      "id": "b53e24b404af66973aedec04f39c0220a1594371e4602e46f4d3baab158ca964",
+      "entity": "alpha",
+      "event_type": "alert",
+      "location": "A",
+      "timestamp": "2026-01-01T10:10:00Z",
+      "description": "",
+      "sources": [
+        {
+          "source_name": "source_b",
+          "source_record_id": "3"
+        }
+      ],
+      "status": "promoted"
+    },
+    {
+      "id": "38111ecb4c45c1ac16e99bd84d8be757dc04d9c607f64cfa10afd8dc1caf5f7b",
+      "entity": "charlie",
+      "event_type": "movement",
+      "location": "C",
+      "timestamp": "2026-01-01T10:12:00Z",
+      "description": "movement of charlie observed near region C",
+      "sources": [
+        {
+          "source_name": "source_b",
+          "source_record_id": "4"
+        },
+        {
+          "source_name": "source_c",
+          "source_record_id": "8"
+        }
+      ],
+      "status": "promoted"
+    },
+    {
+      "id": "3d9547e0cfddd93d4e27cc97abc2c17d537d4ab5439891ea92a0b9f3ba711206",
+      "entity": "echo",
+      "event_type": "alert",
+      "location": "E",
+      "timestamp": "2026-01-01T10:25:00Z",
+      "description": "",
+      "sources": [
+        {
+          "source_name": "source_b",
+          "source_record_id": "7"
+        }
+      ],
+      "status": "promoted"
+    }
+  ],
+  "pending_review": [
+    {
+      "id": "b3168a102497f9c8b83f6e443fc665fbe39d47d3e87c26b3c9b094f99c95183e",
+      "entity": "alpha",
+      "event_type": "coordination",
+      "location": "unknown",
+      "timestamp": "2026-01-01T10:15:00Z",
+      "description": "possible coordination between alpha and bravo",
+      "sources": [
+        {
+          "source_name": "source_c",
+          "source_record_id": "5"
+        }
+      ],
+      "status": "pending_review"
+    },
+    {
+      "id": "49a1da71bc9585ebc624a8349439fc0e0a30f0ab35569d90291903da3a44410d",
+      "entity": "bravo",
+      "event_type": "coordination",
+      "location": "unknown",
+      "timestamp": "2026-01-01T10:15:00Z",
+      "description": "possible coordination between alpha and bravo",
+      "sources": [
+        {
+          "source_name": "source_c",
+          "source_record_id": "5"
+        }
+      ],
+      "status": "pending_review"
+    },
+    {
+      "id": "275359e67893308807a957e6324d99f8d3c2ead6cda53d269b4b2e93f4ae252e",
+      "entity": "bravo",
+      "event_type": "movement",
+      "location": "C",
+      "timestamp": "2026-01-01T10:20:00Z",
+      "description": "movement of bravo detected near region C",
+      "sources": [
+        {
+          "source_name": "source_c",
+          "source_record_id": "6"
+        }
+      ],
+      "status": "pending_review"
+    },
+    {
+      "id": "a930d3c85045768d64454ac98ac82134c2ec8eee376cca4b9dadf633b82f8b1f",
+      "entity": "foxtrot",
+      "event_type": "alert",
+      "location": "F",
+      "timestamp": "2026-01-01T10:35:00Z",
+      "description": "alert observed for entity foxtrot in region F",
+      "sources": [
+        {
+          "source_name": "source_c",
+          "source_record_id": "7"
+        }
+      ],
+      "status": "pending_review",
+      "extras": {
+        "confidence": 0.42
+      }
+    }
+  ],
+  "quarantined": [
+    {
+      "id": "de8c7cfca5258f165ec0f2c4bef633fdb24a95e7014c99a575c247c52252827d",
+      "entity": null,
+      "event_type": "alert",
+      "location": "A",
+      "timestamp": "2026-01-01T10:08:00Z",
+      "description": "",
+      "sources": [
+        {
+          "source_name": "source_a",
+          "source_record_id": "X1"
+        }
+      ],
+      "status": "quarantined",
+      "quarantine_reason": "missing_entity"
+    },
+    {
+      "id": "a54cd76730c8899f0954f1fc19b91927789918521b27244acb4e78db36dc2173",
+      "entity": "alpha",
+      "event_type": "movement",
+      "location": "A",
+      "timestamp": null,
+      "description": "",
+      "sources": [
+        {
+          "source_name": "source_a",
+          "source_record_id": "X2"
+        }
+      ],
+      "status": "quarantined",
+      "quarantine_reason": "unparseable_timestamp"
+    },
+    {
+      "id": "a0f4cce359051a9a6dff52a0c5603517eb6578f712687a42efc42fa763cfc89e",
+      "entity": null,
+      "event_type": "signal",
+      "location": "B",
+      "timestamp": "2026-01-01T10:18:00Z",
+      "description": "",
+      "sources": [
+        {
+          "source_name": "source_b",
+          "source_record_id": "6"
+        }
+      ],
+      "status": "quarantined",
+      "quarantine_reason": "missing_entity"
+    }
+  ]
+}

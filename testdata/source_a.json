@@ -1,0 +1,7 @@
+[
+  {"id":"1","entity":"alpha","event":"movement","location":"A","timestamp":"2026-01-01T10:00:00Z"},
+  {"id":"2","entity":"bravo","event":"signal","location":"B","timestamp":"2026-01-01T10:05:00Z"},
+  {"id":"3","entity":"delta","event":"movement","location":"D","timestamp":"2026-01-01T10:30:00Z"},
+  {"id":"X1","event":"alert","location":"A","timestamp":"2026-01-01T10:08:00Z"},
+  {"id":"X2","entity":"alpha","event":"movement","location":"A","timestamp":"not-a-real-time"}
+]
