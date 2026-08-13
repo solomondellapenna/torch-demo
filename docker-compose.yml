@@ -173,6 +173,25 @@ services:
       start_period: 40s
     restart: unless-stopped
 
+  api:
+    build:
+      context: .
+      dockerfile: api/Dockerfile
+    environment:
+      FUSION_DSN: postgresql://fusion:fusion@postgres:5432/fusion
+      KEYCLOAK_JWKS_URL: http://keycloak:8080/realms/torch/protocol/openid-connect/certs
+      KEYCLOAK_ISSUER: http://localhost:8082/realms/torch
+      HTTP_ADDR: ":8080"
+    ports:
+      - "8080:8080"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      keycloak:
+        condition: service_healthy
+    networks: [core, observe]
+    restart: unless-stopped
+
   postgres-exporter:
     image: prometheuscommunity/postgres-exporter:v0.16.0
     environment:
