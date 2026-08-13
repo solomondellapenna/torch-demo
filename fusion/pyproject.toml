@@ -1,0 +1,16 @@
+[project]
+name = "fusion"
+version = "0.1.0"
+description = "Normalize, validate, fuse, and assign promotion status for multi-source events."
+requires-python = ">=3.11"
+dependencies = []
+
+[project.optional-dependencies]
+dev = []
+
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+include = ["fusion*"]
