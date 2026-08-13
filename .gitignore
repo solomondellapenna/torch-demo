@@ -1,0 +1,11 @@
+__pycache__/
+*.pyc
+.pytest_cache/
+.venv/
+airflow/logs/
+*.egg-info/
+api/api
+web/node_modules/
+web/dist/
+/tmp/
+.DS_Store
