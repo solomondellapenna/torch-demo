@@ -155,4 +155,4 @@ Example fusion output (library run, HITL not applied) is in [output/promoted.jso
 
 Review UI source is in `web/` (Vite + React). Compose builds it into the API image; `GET /` is the console, `/events` remains the JSON API.
 
-See [DESIGN.md](DESIGN.md) for architecture, Source D, retries, and production notes.
+See [design-memo.md](design-memo.md) for architecture, Source D, retries, and production notes.
