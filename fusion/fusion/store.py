@@ -48,13 +48,14 @@ def upsert_events(conn, events: list[Event], actor: str = "airflow") -> None:
                     event.quarantine_reason,
                 ),
             )
-            cur.execute("DELETE FROM event_sources WHERE event_id = %s", (event.id,))
+            # Append provenance across DAG runs. Identity is stable, so a later
+            # ingest of the same event from another source must keep both rows.
             for src in event.sources:
                 cur.execute(
                     """
                     INSERT INTO event_sources (event_id, source_name, source_record_id)
                     VALUES (%s, %s, %s)
-                    ON CONFLICT DO NOTHING
+                    ON CONFLICT (event_id, source_name, source_record_id) DO NOTHING
                     """,
                     (event.id, src.source_name, src.source_record_id),
                 )
